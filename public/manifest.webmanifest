@@ -1,0 +1,18 @@
+{
+  "name": "Controle Ana Luiza & Matheus",
+  "short_name": "Controle Casal",
+  "description": "Dashboard de compras, tarefas e orçamento do casal.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f7fcff",
+  "theme_color": "#bfeeff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
