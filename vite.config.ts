@@ -5,7 +5,7 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   build: {
-    outDir: "../../outputs/controle-ana-luiza-matheus",
+    outDir: "dist",
     emptyOutDir: true
   }
 });

@@ -24,4 +24,19 @@ npm run dev
 npm run build
 ```
 
-O app final é gerado em `../../outputs/controle-ana-luiza-matheus` quando usado neste workspace.
+O app final é gerado em `dist`.
+
+## Vercel
+
+Este projeto está preparado para deploy na Vercel com o Project ID:
+
+```bash
+VERCEL_PROJECT_ID=prj_1s4woQ36LTmN8psjqIHZOIqaWiKj
+```
+
+Depois de autenticar na Vercel, vincule o projeto local ao projeto remoto e publique:
+
+```bash
+npx vercel link
+npx vercel --prod
+```
