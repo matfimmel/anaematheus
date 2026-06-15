@@ -18,6 +18,17 @@ npm install
 npm run dev
 ```
 
+## Supabase
+
+Crie um arquivo `.env` com:
+
+```bash
+VITE_SUPABASE_URL=https://mnjotaxtnyvkuzvweovu.supabase.co
+VITE_SUPABASE_ANON_KEY=sua-chave-anon-public
+```
+
+Depois aplique o SQL de `supabase/schema.sql` no SQL Editor do Supabase. Quando as tabelas estiverem vazias, o app cadastra automaticamente os dados iniciais na primeira abertura.
+
 ## Build
 
 ```bash

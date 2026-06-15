@@ -145,6 +145,21 @@ textarea {
   gap: 0.35rem;
 }
 
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 0.65rem;
+  color: #405862;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.76rem;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
 .desktop-nav {
   flex: 1;
   justify-content: center;
@@ -1148,6 +1163,10 @@ textarea {
 
   .header-actions {
     gap: 0.25rem;
+  }
+
+  .sync-pill {
+    display: none;
   }
 
   .icon-button {

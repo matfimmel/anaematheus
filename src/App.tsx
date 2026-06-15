@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   AlertTriangle,
@@ -50,6 +50,8 @@ import {
   YAxis,
 } from "recharts";
 import { initialState } from "./data";
+import { isSupabaseConfigured } from "./lib/supabase";
+import { loadRemoteState, readLocalState, saveRemoteState, writeLocalState } from "./services/appData";
 import type {
   AppState,
   BudgetEntry,
@@ -99,21 +101,6 @@ function uid(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function getInitialState(): AppState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return initialState;
-    const parsed = JSON.parse(raw) as AppState;
-    return {
-      ...initialState,
-      ...parsed,
-      settings: { ...initialState.settings, ...parsed.settings },
-    };
-  } catch {
-    return initialState;
-  }
-}
-
 function categoryIcon(category: string) {
   const map: Record<string, typeof Home> = {
     Cozinha: Utensils,
@@ -140,14 +127,56 @@ function categoryIcon(category: string) {
 }
 
 function App() {
-  const [state, setState] = useState<AppState>(getInitialState);
+  const [state, setState] = useState<AppState>(() => readLocalState(STORAGE_KEY));
+  const [syncLabel, setSyncLabel] = useState(isSupabaseConfigured ? "Conectando banco" : "Modo local");
   const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
   const importRef = useRef<HTMLInputElement | null>(null);
+  const syncTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadRemoteState()
+      .then((remoteState) => {
+        if (cancelled) return;
+        if (!remoteState) {
+          setSyncLabel("Modo local");
+          return;
+        }
+        setState(remoteState);
+        writeLocalState(STORAGE_KEY, remoteState);
+        setSyncLabel("Banco sincronizado");
+      })
+      .catch((error) => {
+        console.error("Supabase load failed", error);
+        if (!cancelled) setSyncLabel("Falha no banco");
+      });
+
+    return () => {
+      cancelled = true;
+      if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    };
+  }, []);
+
+  const scheduleRemoteSave = (nextState: AppState) => {
+    if (!isSupabaseConfigured) return;
+    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    setSyncLabel("Salvando");
+    syncTimerRef.current = window.setTimeout(() => {
+      saveRemoteState(nextState)
+        .then(() => setSyncLabel("Banco sincronizado"))
+        .catch((error) => {
+          console.error("Supabase save failed", error);
+          setSyncLabel("Falha ao salvar");
+        });
+    }, 500);
+  };
 
   const saveState = (next: AppState | ((current: AppState) => AppState)) => {
     setState((current) => {
       const resolved = typeof next === "function" ? next(current) : next;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(resolved));
+      writeLocalState(STORAGE_KEY, resolved);
+      scheduleRemoteSave(resolved);
       return resolved;
     });
   };
@@ -239,6 +268,7 @@ function App() {
           })}
         </nav>
         <div className="header-actions">
+          <span className="sync-pill">{syncLabel}</span>
           <button className="icon-button" onClick={exportBackup} title="Exportar backup JSON" type="button">
             <CloudDownload size={18} />
           </button>
