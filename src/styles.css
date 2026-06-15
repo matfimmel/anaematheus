@@ -20,6 +20,25 @@
   --shadow-soft: 0 8px 24px rgba(31, 72, 88, 0.08);
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #081114;
+  --surface: rgba(17, 30, 35, 0.94);
+  --surface-strong: #132227;
+  --ink: #edf9fc;
+  --muted: #9fb7c0;
+  --line: #29424b;
+  --blue: #174b59;
+  --blue-strong: #55c7ea;
+  --coral: #ff9d8f;
+  --mint: #75ddb4;
+  --yellow: #f3d074;
+  --dark: #e8f7fb;
+  --field: #102027;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.26);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -35,6 +54,13 @@ body {
   font-size: 15px;
   line-height: 1.45;
   text-rendering: geometricPrecision;
+}
+
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 0 0, rgba(85, 199, 234, 0.2), transparent 32rem),
+    radial-gradient(circle at 100% 8rem, rgba(117, 221, 180, 0.13), transparent 26rem),
+    linear-gradient(180deg, #0b171b 0%, var(--bg) 100%);
 }
 
 button,
@@ -75,6 +101,19 @@ textarea {
   min-height: 46px;
   line-height: 1.45;
   resize: vertical;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: var(--field);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #86a2ab;
 }
 
 .app-shell {
@@ -200,6 +239,10 @@ textarea {
   background: rgba(255, 255, 255, 0.84);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-soft);
+}
+
+.theme-toggle {
+  color: #17323d;
 }
 
 .hidden-input {
@@ -773,10 +816,10 @@ textarea {
 
 .purchase-card {
   display: grid;
-  grid-template-columns: 2.7rem minmax(0, 1fr) 7.2rem;
-  gap: 0.85rem;
+  grid-template-columns: 3rem minmax(0, 1fr) minmax(12rem, 15rem);
+  gap: 1rem;
   align-items: start;
-  padding: 0.9rem;
+  padding: 1rem;
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 8px 22px rgba(31, 72, 88, 0.075);
   transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
@@ -814,19 +857,26 @@ textarea {
   box-shadow: inset 0 -2px 0 rgba(121, 216, 246, 0.7);
 }
 
-.purchase-heading strong {
+.purchase-state {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 6.5rem;
-  min-height: 2.25rem;
-  border: 1px solid #d8edf4;
-  border-radius: 8px;
-  background: #f4fbfe;
-  color: #112f3a;
-  font-size: 1.02rem;
+  min-height: 2rem;
+  border-radius: 999px;
+  padding: 0 0.72rem;
+  font-size: 0.76rem;
   font-weight: 820;
-  line-height: 1;
+  white-space: nowrap;
+}
+
+.purchase-state.pending {
+  color: #a53f33;
+  background: rgba(255, 138, 122, 0.18);
+}
+
+.purchase-state.bought {
+  color: #1f714f;
+  background: rgba(167, 232, 200, 0.42);
 }
 
 .purchase-meta,
@@ -851,33 +901,58 @@ textarea {
   font-weight: 690;
 }
 
-.purchase-meta label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  min-height: 2.12rem;
-  border: 1px solid transparent;
+.purchase-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 7rem;
+  border: 1px solid #dcecf2;
   border-radius: 8px;
-  padding-left: 0.58rem;
+  padding: 0.48rem;
   color: #5c727c;
-  background: #f4fafd;
+  background: #f8fcfe;
   font-size: 0.76rem;
   font-weight: 760;
 }
 
-.purchase-meta label input {
-  width: 5rem;
+.purchase-field.wide {
+  min-width: min(16rem, 100%);
+}
+
+.purchase-field.small {
+  min-width: 6rem;
+}
+
+.purchase-field span,
+.purchase-notes span,
+.purchase-options-title span {
+  color: #50707c;
+  font-size: 0.7rem;
+  font-weight: 820;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.purchase-field select,
+.purchase-field input {
+  width: 100%;
+  min-height: 1.9rem;
   border: 0;
   background: transparent;
   box-shadow: none;
-  padding: 0.32rem 0.5rem 0.32rem 0.1rem;
+  padding: 0;
   font-weight: 720;
+}
+
+.purchase-notes {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.62rem;
 }
 
 .purchase-main textarea {
   width: 100%;
-  min-height: 3.35rem;
-  margin-top: 0.55rem;
+  min-height: 3.9rem;
+  margin-top: 0;
   border-color: transparent;
   border-left: 3px solid #bfeeff;
   background: #f8fcfe;
@@ -887,17 +962,25 @@ textarea {
   box-shadow: none;
 }
 
+.purchase-options-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+  color: #486875;
+}
+
 .location-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 1.95rem;
+  min-height: 2.15rem;
   border: 1px solid #dcecf2;
   border-radius: 8px;
-  padding: 0 0.58rem;
+  padding: 0 0.68rem;
   color: #526a74;
   background: #fbfdfe;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 760;
 }
 
@@ -910,37 +993,81 @@ textarea {
 .purchase-actions {
   display: grid;
   align-content: start;
-  justify-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   min-width: 0;
-}
-
-.purchase-actions > svg {
-  width: 2.15rem;
-  height: 2.15rem;
-  padding: 0.45rem;
+  border: 1px solid #dcecf2;
   border-radius: 8px;
-  color: #275061;
-  background: #f0fbff;
+  padding: 0.75rem;
+  background: #f7fcfe;
 }
 
-.purchase-actions .ghost-icon {
-  background: #f1f8fb;
+.purchase-price {
+  display: grid;
+  gap: 0.22rem;
+  border-bottom: 1px solid #dcecf2;
+  padding-bottom: 0.65rem;
+}
+
+.purchase-price span {
+  color: #50707c;
+  font-size: 0.72rem;
+  font-weight: 820;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.purchase-price strong {
+  color: #102b35;
+  font-size: 1.22rem;
+  line-height: 1;
 }
 
 .status-button {
   width: 100%;
-  min-height: 2.2rem;
-  padding: 0 0.65rem;
+  min-height: 2.45rem;
+  padding: 0 0.78rem;
   border-color: #d8edf4;
   background: #fff;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
 }
 
+.status-button.pending {
+  color: #102b35;
+  background: linear-gradient(135deg, var(--blue-strong), #b9efff);
+  border-color: transparent;
+}
+
+.status-button.bought,
 .purchase-card.done .status-button {
   border-color: transparent;
   background: #dff8eb;
   color: #1f714f;
+}
+
+.source-button,
+.delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 2.25rem;
+  border-radius: 8px;
+  padding: 0 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 760;
+  text-decoration: none;
+}
+
+.source-button {
+  color: #174657;
+  background: #e8f8fe;
+  border: 1px solid #cbe9f4;
+}
+
+.delete-button {
+  color: #9b4035;
+  background: rgba(255, 138, 122, 0.14);
+  border: 1px solid rgba(255, 138, 122, 0.26);
 }
 
 .ledger-row {
@@ -1000,6 +1127,54 @@ textarea {
 .segmented button.active {
   color: var(--dark);
   background: var(--blue);
+}
+
+.budget-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.budget-tab {
+  display: grid;
+  gap: 0.28rem;
+  align-content: center;
+  min-height: 5.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.9rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+}
+
+.budget-tab span {
+  color: #335866;
+  font-size: 0.82rem;
+  font-weight: 820;
+}
+
+.budget-tab strong {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.budget-tab small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 720;
+}
+
+.budget-tab.active {
+  color: #102b35;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--blue-strong), #b9efff);
+  box-shadow: 0 12px 26px rgba(63, 178, 216, 0.2);
+}
+
+.owner-budget-summary .stat-card {
+  min-height: 6.4rem;
 }
 
 .task-card {
@@ -1093,6 +1268,215 @@ textarea {
   background: var(--blue);
 }
 
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .mobile-nav {
+  background: rgba(9, 18, 22, 0.88);
+  border-color: rgba(65, 98, 110, 0.72);
+}
+
+:root[data-theme="dark"] .side-rail,
+:root[data-theme="dark"] .search-box,
+:root[data-theme="dark"] .segmented,
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] .sync-pill,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .page-title,
+:root[data-theme="dark"] .form-grid,
+:root[data-theme="dark"] .item-tile,
+:root[data-theme="dark"] .purchase-card,
+:root[data-theme="dark"] .ledger-row,
+:root[data-theme="dark"] .task-card,
+:root[data-theme="dark"] .purchase-section-header,
+:root[data-theme="dark"] .empty-state {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+:root[data-theme="dark"] .hero-panel {
+  border-color: var(--line);
+  background:
+    linear-gradient(135deg, rgba(18, 34, 40, 0.98), rgba(85, 199, 234, 0.12)),
+    var(--surface-strong);
+}
+
+:root[data-theme="dark"] .hero-home {
+  background:
+    linear-gradient(180deg, rgba(5, 12, 15, 0.3), rgba(5, 12, 15, 0.62)),
+    #0d232b;
+}
+
+:root[data-theme="dark"] .home-roof {
+  background: #25414a;
+}
+
+:root[data-theme="dark"] .home-body {
+  color: #0c1a1f;
+  background: #f1fbfe;
+}
+
+:root[data-theme="dark"] .brand-mark,
+:root[data-theme="dark"] .page-icon,
+:root[data-theme="dark"] .purchase-icon,
+:root[data-theme="dark"] .ledger-icon,
+:root[data-theme="dark"] .check-button,
+:root[data-theme="dark"] .ghost-icon,
+:root[data-theme="dark"] .task-check {
+  color: #e8f7fb;
+  background: linear-gradient(135deg, #17333c, #205a69);
+}
+
+:root[data-theme="dark"] .nav-pill,
+:root[data-theme="dark"] .mobile-tab,
+:root[data-theme="dark"] .rail-button,
+:root[data-theme="dark"] .rail-menu,
+:root[data-theme="dark"] .sync-pill,
+:root[data-theme="dark"] .theme-toggle {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .nav-pill.active,
+:root[data-theme="dark"] .nav-pill:hover,
+:root[data-theme="dark"] .mobile-tab.active,
+:root[data-theme="dark"] .rail-button.active,
+:root[data-theme="dark"] .segmented button.active {
+  color: #071114;
+  background: var(--blue-strong);
+}
+
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .page-title p:not(.eyebrow),
+:root[data-theme="dark"] .hero-copy p,
+:root[data-theme="dark"] .hero-progress span,
+:root[data-theme="dark"] .stat-card span,
+:root[data-theme="dark"] .action-list li,
+:root[data-theme="dark"] .item-tile p,
+:root[data-theme="dark"] .legend-list span,
+:root[data-theme="dark"] .budget-tab small {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .stat-card.blue,
+:root[data-theme="dark"] .stat-card.coral,
+:root[data-theme="dark"] .stat-card.mint,
+:root[data-theme="dark"] .stat-card.yellow {
+  background: linear-gradient(145deg, #14252b, #0f1b20);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .primary-button,
+:root[data-theme="dark"] .status-button.pending,
+:root[data-theme="dark"] .budget-tab.active {
+  color: #071114;
+  background: linear-gradient(135deg, #55c7ea, #86e7ff);
+}
+
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .status-button,
+:root[data-theme="dark"] .suggested-input button {
+  color: var(--ink);
+  background: #172c34;
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .status-button.bought {
+  color: #052018;
+  background: #82e5bd;
+  border-color: transparent;
+}
+
+:root[data-theme="dark"] .budget-tab.active span,
+:root[data-theme="dark"] .budget-tab.active small {
+  color: #071114;
+}
+
+:root[data-theme="dark"] .suggested-input input {
+  background: var(--field);
+}
+
+:root[data-theme="dark"] .purchase-field,
+:root[data-theme="dark"] .purchase-main textarea,
+:root[data-theme="dark"] .purchase-actions,
+:root[data-theme="dark"] .purchase-price,
+:root[data-theme="dark"] .ledger-row input,
+:root[data-theme="dark"] .ledger-row select,
+:root[data-theme="dark"] .task-meta select,
+:root[data-theme="dark"] .task-meta input,
+:root[data-theme="dark"] .purchase-meta select,
+:root[data-theme="dark"] .purchase-meta input {
+  background: #0f2026;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .purchase-heading input,
+:root[data-theme="dark"] .task-card input:first-child {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .purchase-field span,
+:root[data-theme="dark"] .purchase-notes span,
+:root[data-theme="dark"] .purchase-options-title,
+:root[data-theme="dark"] .purchase-options-title span,
+:root[data-theme="dark"] .purchase-price span,
+:root[data-theme="dark"] .budget-tab span {
+  color: #a9c5ce;
+}
+
+:root[data-theme="dark"] .purchase-price strong,
+:root[data-theme="dark"] .panel h3 {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .purchase-section-header strong {
+  color: #f3fbff;
+  text-shadow: 0 1px 12px rgba(85, 199, 234, 0.18);
+}
+
+:root[data-theme="dark"] .purchase-section.pending .purchase-section-header span {
+  color: #2d0b07;
+  background: #ffb3a8;
+}
+
+:root[data-theme="dark"] .purchase-section.purchased .purchase-section-header span {
+  color: #062419;
+  background: #8ee9c3;
+}
+
+:root[data-theme="dark"] .location-chip,
+:root[data-theme="dark"] .source-button {
+  color: #d7f4fb;
+  background: #11252c;
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .location-chip.active {
+  color: #071114;
+  background: #72dffc;
+}
+
+:root[data-theme="dark"] .purchase-section.pending .purchase-section-header,
+:root[data-theme="dark"] .purchase-section.purchased .purchase-section-header,
+:root[data-theme="dark"] .purchase-card.done {
+  background: linear-gradient(135deg, rgba(19, 34, 39, 0.98), rgba(117, 221, 180, 0.1));
+}
+
+:root[data-theme="dark"] .delete-button {
+  color: #ffd2cb;
+  background: rgba(255, 138, 122, 0.12);
+  border-color: rgba(255, 138, 122, 0.28);
+}
+
+:root[data-theme="dark"] .money.positive {
+  color: #79e0b9;
+}
+
+:root[data-theme="dark"] .money.negative {
+  color: #ff9d8f;
+}
+
 @media (min-width: 1180px) {
   .app-shell {
     padding-left: 6rem;
@@ -1136,6 +1520,14 @@ textarea {
   .ledger-row select,
   .ledger-row .money {
     min-width: 110px;
+  }
+
+  .purchase-card {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+
+  .purchase-actions {
+    grid-column: 2;
   }
 }
 
@@ -1202,7 +1594,8 @@ textarea {
   .stats-grid,
   .stats-grid.compact,
   .tile-grid,
-  .form-grid {
+  .form-grid,
+  .budget-tabs {
     grid-template-columns: 1fr;
   }
 
@@ -1240,8 +1633,19 @@ textarea {
   }
 
   .purchase-actions {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-column: auto;
+    min-width: 0;
+  }
+
+  .purchase-meta {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .purchase-field,
+  .purchase-field.wide,
+  .purchase-field.small {
     min-width: 0;
   }
 

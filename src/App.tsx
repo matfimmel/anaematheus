@@ -16,12 +16,14 @@ import {
   CloudDownload,
   CloudUpload,
   Coffee,
+  ExternalLink,
   Home,
   Laptop,
   ListChecks,
   MapPin,
   Menu,
   Minus,
+  Moon,
   Plus,
   ReceiptText,
   RefreshCw,
@@ -31,6 +33,7 @@ import {
   Sofa,
   Sparkles,
   Store,
+  Sun,
   Trash2,
   Utensils,
   WalletCards,
@@ -65,6 +68,7 @@ import type {
 } from "./types";
 
 const STORAGE_KEY = "controleAnaLuizaMatheus.v1";
+const THEME_KEY = "controleAnaLuizaMatheus.theme";
 
 const tabs: Array<{ key: TabKey; label: string; icon: typeof Home }> = [
   { key: "dashboard", label: "Dashboard", icon: BarChart3 },
@@ -77,6 +81,7 @@ const tabs: Array<{ key: TabKey; label: string; icon: typeof Home }> = [
 const categories = ["Cozinha", "Banheiro", "Lavanderia", "Quarto", "Sala", "Limpeza", "Extras"];
 const groceryCategories = ["Mercearia", "Café da manhã", "Laticínios", "Frios e proteínas", "Padaria", "Limpeza", "Higiene", "Outros"];
 const persons: Person[] = ["Matheus", "Ana Luiza", "Ambos"];
+const budgetOwners: Person[] = ["Ana Luiza", "Matheus", "Ambos"];
 const priorities: Priority[] = ["Alta", "Média", "Baixa"];
 const locations: PurchaseLocation[] = ["Internet", "Centro da cidade", "Loja grande", "Indefinido"];
 const locationIcons: Record<PurchaseLocation, typeof Home> = {
@@ -99,6 +104,18 @@ function numberValue(value: string) {
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+type Theme = "light" | "dark";
+
+function getInitialTheme(): Theme {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  } catch {
+    return "light";
+  }
 }
 
 function categoryIcon(category: string) {
@@ -128,10 +145,18 @@ function categoryIcon(category: string) {
 
 function App() {
   const [state, setState] = useState<AppState>(() => readLocalState(STORAGE_KEY));
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [syncLabel, setSyncLabel] = useState(isSupabaseConfigured ? "Conectando banco" : "Modo local");
   const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
   const importRef = useRef<HTMLInputElement | null>(null);
   const syncTimerRef = useRef<number | null>(null);
+  const ThemeIcon = theme === "dark" ? Sun : Moon;
+  const themeLabel = theme === "dark" ? "Ativar modo claro" : "Ativar modo noturno";
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
 
   useEffect(() => {
     let cancelled = false;
@@ -268,6 +293,15 @@ function App() {
           })}
         </nav>
         <div className="header-actions">
+          <button
+            className="icon-button theme-toggle"
+            onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+            title={themeLabel}
+            type="button"
+            aria-label={themeLabel}
+          >
+            <ThemeIcon size={18} />
+          </button>
           <span className="sync-pill">{syncLabel}</span>
           <button className="icon-button" onClick={exportBackup} title="Exportar backup JSON" type="button">
             <CloudDownload size={18} />
@@ -667,20 +701,41 @@ function LoveHouse({
         <div className="purchase-main">
           <div className="purchase-heading">
             <input value={item.name} onChange={(event) => patch(item.id, { name: event.target.value })} />
-            <strong>{currency(item.quantity * item.averagePrice)}</strong>
+            <span className={item.purchased ? "purchase-state bought" : "purchase-state pending"}>
+              {item.purchased ? "Comprado" : "Pendente"}
+            </span>
           </div>
           <div className="purchase-meta">
-            <select value={item.category} onChange={(event) => patch(item.id, { category: event.target.value })}>
-              {categories.map((entry) => <option key={entry}>{entry}</option>)}
-            </select>
-            <select value={item.phase} onChange={(event) => patch(item.id, { phase: event.target.value as PurchaseItem["phase"] })}>
-              <option>Antes/semana da mudança</option>
-              <option>Até o primeiro mês</option>
-            </select>
-            <label>Qtd <input value={item.quantity} onChange={(event) => patch(item.id, { quantity: numberValue(event.target.value) })} inputMode="decimal" /></label>
-            <label>Preço <input value={item.averagePrice} onChange={(event) => patch(item.id, { averagePrice: numberValue(event.target.value) })} inputMode="decimal" /></label>
+            <label className="purchase-field">
+              <span>Cômodo</span>
+              <select value={item.category} onChange={(event) => patch(item.id, { category: event.target.value })}>
+                {categories.map((entry) => <option key={entry}>{entry}</option>)}
+              </select>
+            </label>
+            <label className="purchase-field wide">
+              <span>Fase</span>
+              <select value={item.phase} onChange={(event) => patch(item.id, { phase: event.target.value as PurchaseItem["phase"] })}>
+                <option>Antes/semana da mudança</option>
+                <option>Até o primeiro mês</option>
+              </select>
+            </label>
+            <label className="purchase-field small">
+              <span>Qtd</span>
+              <input value={item.quantity} onChange={(event) => patch(item.id, { quantity: numberValue(event.target.value) })} inputMode="decimal" />
+            </label>
+            <label className="purchase-field small">
+              <span>Preço</span>
+              <input value={item.averagePrice} onChange={(event) => patch(item.id, { averagePrice: numberValue(event.target.value) })} inputMode="decimal" />
+            </label>
           </div>
-          <textarea value={item.notes} onChange={(event) => patch(item.id, { notes: event.target.value })} />
+          <label className="purchase-notes">
+            <span>Observação</span>
+            <textarea value={item.notes} onChange={(event) => patch(item.id, { notes: event.target.value })} />
+          </label>
+          <div className="purchase-options-title">
+            <LocationIcon size={16} />
+            <span>Onde comprar</span>
+          </div>
           <div className="location-row">
             {locations.map((entry) => {
               const EntryIcon = locationIcons[entry];
@@ -700,11 +755,24 @@ function LoveHouse({
           </div>
         </div>
         <div className="purchase-actions">
-          <LocationIcon size={20} />
-          <button className="status-button" onClick={() => patch(item.id, { purchased: !item.purchased })} type="button">
-            {item.purchased ? "Comprado" : "Pendente"}
+          <div className="purchase-price">
+            <span>Total</span>
+            <strong>{currency(item.quantity * item.averagePrice)}</strong>
+          </div>
+          <button className={item.purchased ? "status-button bought" : "status-button pending"} onClick={() => patch(item.id, { purchased: !item.purchased })} type="button">
+            {item.purchased ? <Minus size={16} /> : <CheckCircle2 size={16} />}
+            {item.purchased ? "Voltar para pendente" : "Marcar comprado"}
           </button>
-          <button className="ghost-icon" onClick={() => save(items.filter((entry) => entry.id !== item.id))} title="Excluir" type="button"><Trash2 size={17} /></button>
+          {item.sourceUrl ? (
+            <a className="source-button" href={item.sourceUrl} target="_blank" rel="noreferrer">
+              <ExternalLink size={16} />
+              Ver preço
+            </a>
+          ) : null}
+          <button className="delete-button" onClick={() => save(items.filter((entry) => entry.id !== item.id))} title="Excluir" type="button">
+            <Trash2 size={17} />
+            Excluir
+          </button>
         </div>
       </article>
     );
@@ -809,6 +877,7 @@ function Budget({
     dueDay: "",
     fixed: true,
   });
+  const [ownerFilter, setOwnerFilter] = useState<Person>("Ambos");
   const income = entries.filter((entry) => entry.type === "Receita").reduce((sum, entry) => sum + entry.amount, 0);
   const expenses = entries.filter((entry) => entry.type === "Despesa").reduce((sum, entry) => sum + entry.amount, 0);
   const ownerData = persons.map((person) => ({
@@ -816,9 +885,17 @@ function Budget({
     receitas: entries.filter((entry) => entry.owner === person && entry.type === "Receita").reduce((sum, entry) => sum + entry.amount, 0),
     despesas: entries.filter((entry) => entry.owner === person && entry.type === "Despesa").reduce((sum, entry) => sum + entry.amount, 0),
   }));
+  const visibleEntries = entries.filter((entry) => entry.owner === ownerFilter);
+  const visibleIncome = visibleEntries.filter((entry) => entry.type === "Receita").reduce((sum, entry) => sum + entry.amount, 0);
+  const visibleExpenses = visibleEntries.filter((entry) => entry.type === "Despesa").reduce((sum, entry) => sum + entry.amount, 0);
 
   const patch = (id: string, patchEntry: Partial<BudgetEntry>) => {
     save(entries.map((entry) => entry.id === id ? { ...entry, ...patchEntry } : entry));
+  };
+
+  const selectOwnerFilter = (owner: Person) => {
+    setOwnerFilter(owner);
+    setForm((current) => ({ ...current, owner }));
   };
 
   const addEntry = () => {
@@ -861,6 +938,29 @@ function Budget({
           </ResponsiveContainer>
         </div>
       </Panel>
+      <div className="budget-tabs" aria-label="Filtrar orçamento por responsável">
+        {budgetOwners.map((owner) => {
+          const ownerEntries = entries.filter((entry) => entry.owner === owner);
+          const ownerTotal = ownerEntries.reduce((sum, entry) => sum + (entry.type === "Receita" ? entry.amount : -entry.amount), 0);
+          return (
+            <button
+              className={ownerFilter === owner ? "budget-tab active" : "budget-tab"}
+              key={owner}
+              onClick={() => selectOwnerFilter(owner)}
+              type="button"
+            >
+              <span>{owner}</span>
+              <strong>{currency(ownerTotal)}</strong>
+              <small>{ownerEntries.length} lançamentos</small>
+            </button>
+          );
+        })}
+      </div>
+      <div className="stats-grid compact owner-budget-summary">
+        <StatCard icon={CircleDollarSign} label={`Receitas ${ownerFilter}`} value={currency(visibleIncome)} tone="mint" />
+        <StatCard icon={ReceiptText} label={`Despesas ${ownerFilter}`} value={currency(visibleExpenses)} tone="coral" />
+        <StatCard icon={BadgeDollarSign} label={`Saldo ${ownerFilter}`} value={currency(visibleIncome - visibleExpenses)} tone="blue" />
+      </div>
       <FormGrid>
         <input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} placeholder="Novo lançamento" />
         <select value={form.owner} onChange={(event) => setForm({ ...form, owner: event.target.value as Person })}>
@@ -876,7 +976,7 @@ function Budget({
         <button className="primary-button" onClick={addEntry} type="button"><Plus size={18} />Adicionar</button>
       </FormGrid>
       <div className="ledger">
-        {entries.map((entry) => {
+        {visibleEntries.length ? visibleEntries.map((entry) => {
           const Icon = categoryIcon(entry.category);
           return (
             <article className="ledger-row" key={entry.id}>
@@ -895,7 +995,9 @@ function Budget({
               <button className="ghost-icon" onClick={() => save(entries.filter((item) => item.id !== entry.id))} title="Excluir" type="button"><Trash2 size={17} /></button>
             </article>
           );
-        })}
+        }) : (
+          <div className="empty-state">Nenhum lançamento em {ownerFilter} ainda.</div>
+        )}
       </div>
     </section>
   );
